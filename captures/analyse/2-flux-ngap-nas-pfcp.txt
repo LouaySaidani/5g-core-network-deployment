@@ -1,0 +1,76 @@
+    1     0.000  gNB   -> AMF    NGAP           UEContextReleaseRequest [Cause: RadioNetwork=radio-connection-with-ue-lost]
+   19     0.010  SMF   -> UPF    PFCP           PFCP Session Modification Request
+   20     0.012  UPF   -> SMF    PFCP           PFCP Session Modification Response
+   24     0.013  AMF   -> gNB    NGAP           SACK (Ack=0, Arwnd=106496) , UEContextReleaseCommand [Cause: RadioNetwork=radio-connection-with-ue-lost]
+   25     0.013  gNB   -> AMF    NGAP           SACK (Ack=0, Arwnd=106475) , UEContextReleaseRequest [Cause: RadioNetwork=radio-connection-with-ue-lost]
+   39     0.023  SMF   -> UPF    PFCP           PFCP Session Modification Request
+   40     0.023  UPF   -> SMF    PFCP           PFCP Session Modification Response
+   44     0.024  AMF   -> gNB    NGAP           SACK (Ack=1, Arwnd=106496) , UEContextReleaseCommand [Cause: RadioNetwork=radio-connection-with-ue-lost]
+   45     0.024  gNB   -> AMF    NGAP           SACK (Ack=1, Arwnd=106475) , UEContextReleaseComplete
+   50     0.228  gNB   -> AMF    NGAP           UEContextReleaseComplete
+  117     3.663  gNB   -> AMF    NGAP/NAS-5GS   InitialUEMessage, Registration request [RRCEstablishmentCause=mo-Signalling]
+  202     3.708  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=4, Arwnd=106496) , DownlinkNASTransport, Authentication request
+  206     3.710  gNB   -> AMF    NGAP/NAS-5GS   SACK (Ack=2, Arwnd=106496) , UplinkNASTransport, Authentication response
+  254     3.731  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=5, Arwnd=106496) , DownlinkNASTransport, Security mode command
+  258     3.733  gNB   -> AMF    NGAP/NAS-5GS/NAS-5GS SACK (Ack=3, Arwnd=106496) , UplinkNASTransport, Security mode complete, Registration request
+  306     3.752  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=6, Arwnd=106496) , InitialContextSetupRequest, Registration accept
+  308     3.752  gNB   -> AMF    NGAP           SACK (Ack=4, Arwnd=106496) , InitialContextSetupResponse
+  318     3.956  gNB   -> AMF    NGAP/NAS-5GS   UplinkNASTransport, Registration complete, UplinkNASTransport, UL NAS transport, PDU session establishment request
+  391     3.982  SMF   -> UPF    PFCP           PFCP Session Deletion Request
+  392     3.983  UPF   -> SMF    PFCP           PFCP Session Deletion Response
+  410     3.994  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=9, Arwnd=106496) , DownlinkNASTransport, Configuration update command
+  676     4.147  SMF   -> UPF    PFCP           PFCP Session Establishment Request
+  677     4.150  UPF   -> SMF    PFCP           PFCP Session Establishment Response
+  698     4.155  SMF   -> AMF    HTTP2/JSON/NAS-5GS/NGAP DATA[1], JSON (application/json), PDU session establishment accept, PDUSessionResourceSetupRequestTransfer
+  719     4.160  AMF   -> gNB    NGAP/NAS-5GS   PDUSessionResourceSetupRequest, DL NAS transport, PDU session establishment accept
+  725     4.161  gNB   -> AMF    NGAP           SACK (Ack=6, Arwnd=106496) , PDUSessionResourceSetupResponse
+  736     4.163  AMF   -> SMF    HTTP2/JSON/NGAP DATA[1], JSON (application/json), PDUSessionResourceSetupResponseTransfer
+  742     4.168  SMF   -> UPF    PFCP           PFCP Session Modification Request
+  743     4.169  UPF   -> SMF    PFCP           PFCP Session Modification Response
+  865     5.668  gNB   -> AMF    NGAP/NAS-5GS   InitialUEMessage, Registration request [RRCEstablishmentCause=mo-Signalling]
+  952     5.702  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=11, Arwnd=106496) , DownlinkNASTransport, Authentication request
+  953     5.702  gNB   -> AMF    NGAP/NAS-5GS   SACK (Ack=7, Arwnd=106496) , UplinkNASTransport, Authentication response
+ 1005     5.717  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=12, Arwnd=106496) , DownlinkNASTransport, Security mode command
+ 1009     5.719  gNB   -> AMF    NGAP/NAS-5GS/NAS-5GS SACK (Ack=8, Arwnd=106496) , UplinkNASTransport, Security mode complete, Registration request
+ 1057     5.734  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=13, Arwnd=106496) , InitialContextSetupRequest, Registration accept
+ 1058     5.735  gNB   -> AMF    NGAP           SACK (Ack=9, Arwnd=106496) , InitialContextSetupResponse
+ 1068     5.942  gNB   -> AMF    NGAP/NAS-5GS   UplinkNASTransport, Registration complete, UplinkNASTransport, UL NAS transport, PDU session establishment request
+ 1141     5.979  SMF   -> UPF    PFCP           PFCP Session Deletion Request
+ 1142     5.980  UPF   -> SMF    PFCP           PFCP Session Deletion Response
+ 1159     5.986  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=16, Arwnd=106496) , DownlinkNASTransport, Configuration update command
+ 1420     6.078  SMF   -> UPF    PFCP           PFCP Session Establishment Request
+ 1421     6.080  UPF   -> SMF    PFCP           PFCP Session Establishment Response
+ 1441     6.082  SMF   -> AMF    HTTP2/JSON/NAS-5GS/NGAP DATA[1], JSON (application/json), PDU session establishment accept, PDUSessionResourceSetupRequestTransfer
+ 1469     6.089  AMF   -> gNB    NGAP/NAS-5GS   DATA (TSN=10) (retransmission) , PDUSessionResourceSetupRequest, DL NAS transport, PDU session establishment accept
+ 1471     6.090  gNB   -> AMF    NGAP           PDUSessionResourceSetupResponse
+ 1479     6.094  AMF   -> SMF    HTTP2/JSON/NGAP DATA[1], JSON (application/json), PDUSessionResourceSetupResponseTransfer
+ 1486     6.099  SMF   -> UPF    PFCP           PFCP Session Modification Request
+ 1487     6.099  UPF   -> SMF    PFCP           PFCP Session Modification Response
+ 1688     7.665  gNB   -> AMF    NGAP/NAS-5GS   InitialUEMessage, Registration request [RRCEstablishmentCause=mo-Signalling]
+ 1777     7.729  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=18, Arwnd=106496) , DownlinkNASTransport, Authentication request
+ 1780     7.731  gNB   -> AMF    NGAP/NAS-5GS   SACK (Ack=12, Arwnd=106496) , UplinkNASTransport, Authentication response
+ 1830     7.750  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=19, Arwnd=106496) , DownlinkNASTransport, Security mode command
+ 1834     7.751  gNB   -> AMF    NGAP/NAS-5GS/NAS-5GS SACK (Ack=13, Arwnd=106496) , UplinkNASTransport, Security mode complete, Registration request
+ 1883     7.768  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=20, Arwnd=106496) , InitialContextSetupRequest, Registration accept
+ 1884     7.769  gNB   -> AMF    NGAP           SACK (Ack=14, Arwnd=106496) , InitialContextSetupResponse
+ 1893     7.974  gNB   -> AMF    NGAP/NAS-5GS   UplinkNASTransport, Registration complete, UplinkNASTransport, UL NAS transport, PDU session establishment request
+ 1965     8.020  SMF   -> UPF    PFCP           PFCP Session Deletion Request
+ 1967     8.022  UPF   -> SMF    PFCP           PFCP Session Deletion Response
+ 1984     8.029  AMF   -> gNB    NGAP/NAS-5GS   SACK (Ack=23, Arwnd=106496) , DownlinkNASTransport, Configuration update command
+ 2239     8.129  SMF   -> UPF    PFCP           PFCP Session Establishment Request
+ 2243     8.135  UPF   -> SMF    PFCP           PFCP Session Establishment Response
+ 2254     8.139  SMF   -> AMF    HTTP2/JSON/NAS-5GS/NGAP DATA[1], JSON (application/json), PDU session establishment accept, PDUSessionResourceSetupRequestTransfer
+ 2281     8.146  AMF   -> gNB    NGAP/NAS-5GS   PDUSessionResourceSetupRequest, DL NAS transport, PDU session establishment accept
+ 2289     8.149  gNB   -> AMF    NGAP           SACK (Ack=16, Arwnd=106496) , PDUSessionResourceSetupResponse
+ 2298     8.150  AMF   -> SMF    HTTP2/JSON/NGAP DATA[1], JSON (application/json), PDUSessionResourceSetupResponseTransfer
+ 2305     8.155  SMF   -> UPF    PFCP           PFCP Session Modification Request
+ 2306     8.156  UPF   -> SMF    PFCP           PFCP Session Modification Response
+ 7636    28.775  gNB   -> AMF    NGAP/NAS-5GS   UplinkNASTransport, Deregistration request (UE originating)
+ 7711    28.821  SMF   -> UPF    PFCP           PFCP Session Deletion Request
+ 7713    28.824  UPF   -> SMF    PFCP           PFCP Session Deletion Response
+ 7806    28.872  AMF   -> gNB    NGAP           SACK (Ack=25, Arwnd=106496) , UEContextReleaseCommand [Cause: Nas=deregister]
+ 7809    28.873  gNB   -> AMF    NGAP           SACK (Ack=17, Arwnd=106496) , UEContextReleaseComplete
+ 7851    31.151  UPF   -> SMF    PFCP           PFCP Session Report Request
+ 7852    31.152  UPF   -> SMF    PFCP           PFCP Session Report Request
+ 7853    31.153  SMF   -> UPF    PFCP           PFCP Session Report Response
+ 7854    31.153  SMF   -> UPF    PFCP           PFCP Session Report Response

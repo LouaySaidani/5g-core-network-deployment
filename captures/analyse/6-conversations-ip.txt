@@ -1,0 +1,37 @@
+================================================================================
+IPv4 Conversations
+Filter:<No Filter>
+                                               |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |
+                                               | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |
+gNB       <-> UPF            682 76 kB        1833 2642 kB      2515 2718 kB      16,373292000        11,1389
+10.60.0.4            <-> DN           679 75 kB        1830 2641 kB      2509 2717 kB      16,373292000        11,1389
+UPF        <-> DN           680 46 kB        1826 2555 kB      2506 2601 kB      16,373354000        11,1388
+UDM        <-> UDR            180 17 kB         181 25 kB         361 42 kB         3,693621000        26,1802
+AMF        <-> SMF            162 18 kB         163 26 kB         325 45 kB         0,001265000        29,8331
+PCF        <-> UDR            135 12 kB         133 18 kB         268 31 kB         3,746671000        26,0567
+SMF        <-> NRF            121 37 kB         124 16 kB         245 54 kB         4,014256000         5,0964
+SMF        <-> UDM             97 9477 bytes      96 13 kB         193 22 kB         3,972441000        25,8458
+AMF        <-> NRF             89 23 kB          89 12 kB         178 36 kB         3,664761000         5,3769
+SMF        <-> PCF             74 7105 bytes      74 11 kB         148 18 kB         3,962736000        25,8400
+SMF        <-> CHF             74 6315 bytes      74 14 kB         148 21 kB         3,983923000        25,8497
+AMF        <-> AUSF             69 7316 bytes      67 9046 bytes     136 16 kB         3,673455000         5,0772
+AUSF        <-> UDM             65 6220 bytes      65 9310 bytes     130 15 kB         3,687868000         5,0633
+AMF        <-> PCF             44 4745 bytes      43 6513 bytes      87 11 kB         3,741988000        26,1012
+gNB       <-> AMF             32 4300 bytes      30 4032 bytes      62 8332 bytes     0,000000000        29,0773
+AMF        <-> NSSF             31 2693 bytes      31 4715 bytes      62 7408 bytes     3,995625000         5,0398
+AUSF        <-> NRF             30 12 kB          30 4064 bytes      60 16 kB         3,679505000         5,0323
+UDR        <-> NRF             29 9570 bytes      31 4095 bytes      60 13 kB         4,107207000         4,9973
+AMF        <-> UDM             19 1506 bytes      19 2673 bytes      38 4179 bytes    28,842205000         1,0324
+EXPORTER        <-> SMF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840107000        30,0034
+EXPORTER        <-> NSSF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840512000        30,0020
+EXPORTER        <-> NRF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840686000        30,0048
+EXPORTER        <-> NEF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840687000        30,0028
+EXPORTER        <-> AUSF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840802000        30,0040
+EXPORTER        <-> CHF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840885000        30,0045
+EXPORTER        <-> UDM             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840902000        30,0004
+EXPORTER        <-> AMF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840903000        30,0022
+EXPORTER        <-> UDR             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840909000        30,0038
+EXPORTER        <-> PCF             12 840 bytes      24 1632 bytes      36 2472 bytes     1,840998000        30,0037
+SMF        <-> UPF             14 2262 bytes      14 2853 bytes      28 5115 bytes     0,010478000        31,1426
+10.60.0.5            <-> 8.8.8.8                    3 426 bytes       3 426 bytes       6 852 bytes    20,658057000         2,0451
+================================================================================

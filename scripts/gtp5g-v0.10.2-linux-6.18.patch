@@ -1,0 +1,139 @@
+From 52cfd27e9cc018643eba63559e985e97b27cf892 Mon Sep 17 00:00:00 2001
+From: Samy <samy.ouastani@gmail.com>
+Date: Tue, 4 Aug 2026 16:12:28 +0200
+Subject: [PATCH] fix: build on Linux kernel 6.18 and 7.0 (#176)
+
+Two networking API changes broke the out-of-tree build on recent kernels and
+gtp5g had no compat branch for either.
+
+- flowi4_tos was replaced by flowi4_dscp (dscp_t) in 6.18. Route lookups now
+  set flowi4_dscp via inet_sk_dscp() and carry the on-link flag through
+  flowi4_scope, as upstream drivers/net/gtp.c does.
+- proto_ops->connect took struct sockaddr_unsized * instead of
+  struct sockaddr * in 7.0. Cast to the matching type per version.
+
+Both sit behind LINUX_VERSION_CODE guards, so the code paths older kernels
+take are unchanged.
+---
+ README.md          | 15 ++++++++++++++-
+ src/gtpu/encap.c   |  9 +++++++++
+ src/gtpu/pktinfo.c | 14 ++++++++++++++
+ src/pfcp/pdr.c     |  5 +++++
+ 4 files changed, 42 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index dd3070b..a1e1379 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,20 @@ For detailed information, please reference to 3GPP specification TS 29.281 and T
+ 
+ ## Notice
+ Due to the evolution of Linux kernel, this module would not work with every kernel version.
+-Please run this module with kernel version `5.0.0-23-generic`, upper than `5.4` (Ubuntu 20.04) or RHEL8.
++It is known to build and run on kernels from `5.4` (Ubuntu 20.04) or RHEL8 up to and including the `7.0.x` series. Kernels older than that baseline are not supported.
++
++### Kernel 6.18 and 7.0 support
++Two networking API changes are handled behind `LINUX_VERSION_CODE` guards, so older
++kernels keep building unchanged:
++
++- **`struct flowi4` DSCP field** (kernel 6.18): the `flowi4_tos` member was replaced by
++  `flowi4_dscp` (typed `dscp_t`). Route lookups now set it via `inet_sk_dscp()` and
++  express the on-link flag through `flowi4_scope`, matching upstream `drivers/net/gtp.c`.
++- **`proto_ops->connect` address type** (kernel 7.0): the address argument changed from
++  `struct sockaddr *` to `struct sockaddr_unsized *`. The AF_UNIX buffering client casts
++  to the matching type per kernel version.
++
++Kernels `7.1` and newer have not been tested.
+ 
+ ## Usage
+ ### Clone
+diff --git a/src/gtpu/encap.c b/src/gtpu/encap.c
+index 233e7c5..5928acf 100644
+--- a/src/gtpu/encap.c
++++ b/src/gtpu/encap.c
+@@ -26,6 +26,10 @@
+ #include "api_version.h"
+ #include "pktinfo.h"
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
++#include <net/inet_dscp.h>
++#endif
++
+ /* used to compatible with api with/without seid */
+ #define MSG_KOV_LEN 4
+ 
+@@ -996,7 +1000,12 @@ static struct rtable *find_ip4_route(struct flowi4 *fl4,
+     fl4->flowi4_oif = sk->sk_bound_dev_if;
+     fl4->daddr = daddr;
+     fl4->saddr = saddr;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
++    fl4->flowi4_dscp = inet_sk_dscp(inet_sk(sk));
++    fl4->flowi4_scope = ip_sock_rt_scope(sk);
++#else
+     fl4->flowi4_tos = RT_TOS(inet_sk(sk)->tos);
++#endif
+     fl4->flowi4_proto = sk->sk_protocol;
+     return ip_route_output_key(sock_net(sk), fl4);
+ }
+diff --git a/src/gtpu/pktinfo.c b/src/gtpu/pktinfo.c
+index e3e4c7f..0e221a4 100644
+--- a/src/gtpu/pktinfo.c
++++ b/src/gtpu/pktinfo.c
+@@ -13,6 +13,10 @@
+ #include "pktinfo.h"
+ #include "log.h"
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
++#include <net/inet_dscp.h>
++#endif
++
+ u64 network_and_transport_header_len(struct sk_buff *skb) {
+     u64 hdrlen;
+     struct iphdr *iph;
+@@ -74,7 +78,12 @@ struct rtable *ip4_find_route(struct sk_buff *skb, struct iphdr *iph,
+     fl4->flowi4_oif = sk->sk_bound_dev_if;
+     fl4->daddr = daddr;
+     fl4->saddr = (saddr ? saddr : inet_sk(sk)->inet_saddr);
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
++    fl4->flowi4_dscp = inet_sk_dscp(inet_sk(sk));
++    fl4->flowi4_scope = ip_sock_rt_scope(sk);
++#else
+     fl4->flowi4_tos = RT_TOS(inet_sk(sk)->tos) | sock_flag(sk, SOCK_LOCALROUTE);
++#endif
+     fl4->flowi4_proto = sk->sk_protocol;
+ 
+     rt = ip_route_output_key(dev_net(gtp_dev), fl4);
+@@ -136,7 +145,12 @@ struct rtable *ip4_find_route_simple(struct sk_buff *skb,
+     fl4->flowi4_oif = sk->sk_bound_dev_if;
+     fl4->daddr = daddr;
+     fl4->saddr = (saddr ? saddr : inet_sk(sk)->inet_saddr);
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
++    fl4->flowi4_dscp = inet_sk_dscp(inet_sk(sk));
++    fl4->flowi4_scope = ip_sock_rt_scope(sk);
++#else
+     fl4->flowi4_tos = RT_TOS(inet_sk(sk)->tos) | sock_flag(sk, SOCK_LOCALROUTE);
++#endif
+     fl4->flowi4_proto = sk->sk_protocol;
+ 
+     rt = ip_route_output_key(dev_net(gtp_dev), fl4);
+diff --git a/src/pfcp/pdr.c b/src/pfcp/pdr.c
+index 7af4d75..e56c3d4 100644
+--- a/src/pfcp/pdr.c
++++ b/src/pfcp/pdr.c
+@@ -151,8 +151,13 @@ int unix_sock_client_new(struct pdr *pdr)
+         return err;
+     }
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 0, 0)
++    err = (*psock)->ops->connect(*psock, (struct sockaddr_unsized *)addr,
++            sizeof(addr->sun_family) + strlen(addr->sun_path), 0);
++#else
+     err = (*psock)->ops->connect(*psock, (struct sockaddr *)addr,
+             sizeof(addr->sun_family) + strlen(addr->sun_path), 0);
++#endif
+     if (err) {
+         unix_sock_client_delete(pdr);
+         return err;
+-- 
+2.47.1.windows.2
+

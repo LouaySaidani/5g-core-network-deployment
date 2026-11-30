@@ -1,0 +1,37 @@
+
+===================================================================
+Protocol Hierarchy Statistics
+Filter: 
+
+eth                                      frames:7914 bytes:5716298
+  ip                                     frames:7910 bytes:5716130
+    sctp                                 frames:62 bytes:8332
+      ngap                               frames:42 bytes:6680
+        sctp                             frames:3 bytes:726
+          ngap                           frames:3 bytes:726
+    tcp                                  frames:5295 bytes:2983332
+      http2                              frames:1074 bytes:266357
+        http2                            frames:236 bytes:26432
+          http2                          frames:118 bytes:16048
+        mime_multipart                   frames:20 bytes:11218
+        json                             frames:133 bytes:92921
+          data-text-lines                frames:3 bytes:237
+      http                               frames:2 bytes:255
+        data-text-lines                  frames:1 bytes:111
+          tcp.segments                   frames:1 bytes:111
+      iperf3                             frames:1814 bytes:2554417
+        data                             frames:1812 bytes:2554211
+    udp                                  frames:2543 bytes:2723486
+      pfcp                               frames:28 bytes:5115
+      gtp                                frames:2515 bytes:2718371
+        ip                               frames:2515 bytes:2718371
+          icmp                           frames:16 bytes:2272
+          tcp                            frames:2499 bytes:2716099
+            http                         frames:2 bytes:343
+              data-text-lines            frames:1 bytes:155
+                tcp.segments             frames:1 bytes:155
+            iperf3                       frames:1818 bytes:2640065
+              data                       frames:1810 bytes:2638980
+    icmp                                 frames:10 bytes:980
+  arp                                    frames:4 bytes:168
+===================================================================

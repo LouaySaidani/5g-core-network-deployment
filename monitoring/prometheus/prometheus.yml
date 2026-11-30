@@ -1,0 +1,35 @@
+# Prometheus - collecte des metriques du coeur 5G
+global:
+  scrape_interval: 5s        # granularite fine pour observer les rafales d'enregistrements
+  evaluation_interval: 5s
+
+scrape_configs:
+  # Metriques natives exposees par les NFs free5GC (metrics.enable: true, port 9091)
+  - job_name: free5gc-nf
+    static_configs:
+      - targets:
+          - amf.free5gc.org:9091
+          - smf.free5gc.org:9091
+          - nrf.free5gc.org:9091
+          - ausf.free5gc.org:9091
+          - udm.free5gc.org:9091
+          - udr.free5gc.org:9091
+          - pcf.free5gc.org:9091
+          - nssf.free5gc.org:9091
+          - chf.free5gc.org:9091
+    relabel_configs:
+      # label "nf" lisible : amf.free5gc.org:9091 -> AMF
+      - source_labels: [__address__]
+        regex: '([a-z0-9]+)\..*'
+        target_label: nf
+        replacement: '$1'
+
+  # Exporter Go maison : abonnes, enregistrements NRF, sante des interfaces SBI,
+  # CPU / memoire / reseau de chaque conteneur (via l'API Docker Engine)
+  - job_name: free5gc-exporter
+    static_configs:
+      - targets: [exporter:9200]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]

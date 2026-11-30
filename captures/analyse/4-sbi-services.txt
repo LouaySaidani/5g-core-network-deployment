@@ -1,0 +1,13 @@
+     37 /nudr-dr/
+     27 /nnrf-disc/
+     12 /nsmf-pdusession/
+     11 /nudm-sdm/
+      7 /npcf-smpolicycontrol/
+      7 /nchf-convergedcharging/
+      6 /nudm-ueau/
+      6 /nausf-auth/
+      3 /nnssf-nsselection/
+      3 /nnrf-nfm/
+      3 /nf-instances/
+      3 /namf-comm/
+      1 /nudm-uecm/

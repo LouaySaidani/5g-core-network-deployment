@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+#  Equipement utilisateur simule (UERANSIM)
+#  Lance avec "nr-ue -n N" : N UEs sont crees avec les IMSI
+#  208930000000001, 208930000000002, ... (incrementation automatique)
+#  Chaque UE doit exister dans la base des abonnes (UDR/MongoDB) -> voir
+#  scripts/01-provision-subscribers.sh
+# ---------------------------------------------------------------------------
+supi: "imsi-208930000000001"   # SUPI = MCC(208) + MNC(93) + MSIN(0000000001)
+mcc: "208"
+mnc: "93"
+
+# --- Parametres d'authentification 5G-AKA (identiques a ceux de l'UDR) -------
+key: "8baf473f2f8fd09487cccbd7097c6862"   # K  : cle permanente (128 bits)
+op: "8e27b6af0e692e750f32667a3b14605d"    # OPc: code operateur derive
+opType: "OPC"
+amf: "8000"                                # Authentication Management Field
+imei: "356938035643809"
+imeiSv: "4370816125816151"
+
+gnbSearchList:                 # gNB a rechercher sur la liaison radio simulee
+  - 10.100.200.100
+
+uacAic:
+  mps: false
+  mcs: false
+uacAcc:
+  normalClass: 0
+  class11: false
+  class12: false
+  class13: false
+  class14: false
+  class15: false
+
+# --- Session PDU etablie automatiquement apres l'enregistrement -------------
+sessions:
+  - type: "IPv4"
+    apn: "internet"            # DNN
+    slice:
+      sst: 0x01
+      sd: 0x010203
+
+configured-nssai:
+  - sst: 0x01
+    sd: 0x010203
+  - sst: 0x01
+    sd: 0x112233
+
+default-nssai:
+  - sst: 1
+    sd: 1
+
+integrity:     # algorithmes d'integrite supportes (NIA1=SNOW3G, NIA2=AES, NIA3=ZUC)
+  IA1: true
+  IA2: true
+  IA3: true
+ciphering:     # algorithmes de chiffrement supportes
+  EA1: true
+  EA2: true
+  EA3: true
+
+integrityMaxRate:
+  uplink: "full"
+  downlink: "full"

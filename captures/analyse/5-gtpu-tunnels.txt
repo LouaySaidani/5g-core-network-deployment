@@ -1,0 +1,4 @@
+UPF,8.8.8.8 -> gNB,10.60.0.5  TEID=0x00000005      3 paquets        426 octets
+UPF,DN -> gNB,10.60.0.4  TEID=0x00000004    679 paquets      75876 octets
+gNB,10.60.0.4 -> UPF,DN  TEID=0x0000000e   1830 paquets    2641643 octets
+gNB,10.60.0.5 -> UPF,8.8.8.8  TEID=0x00000012      3 paquets        426 octets

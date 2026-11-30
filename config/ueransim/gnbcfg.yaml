@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------------
+#  gNodeB simule (UERANSIM)
+#  - N2 (NGAP/SCTP 38412) vers l'AMF
+#  - N3 (GTP-U/UDP 2152) vers l'UPF
+#  - "Radio Link Simulation" (UDP 4997) vers les UEs du conteneur "ue"
+# ---------------------------------------------------------------------------
+mcc: "208"            # Mobile Country Code  -> PLMN 208/93 (PLMN de test free5GC)
+mnc: "93"             # Mobile Network Code
+
+nci: "0x000000010"    # NR Cell Identity (36 bits) = gNB-ID (32 bits) + Cell-ID (4 bits)
+idLength: 32          # longueur du gNB-ID en bits [22..32]
+tac: 1                # Tracking Area Code (doit figurer dans supportTaiList de l'AMF)
+
+linkIp: 10.100.200.100   # IP d'ecoute de la liaison radio simulee (les UEs s'y connectent)
+ngapIp: 10.100.200.100   # IP locale pour N2 (NGAP)
+gtpIp: 10.100.200.100    # IP locale pour N3 (GTP-U)
+
+amfConfigs:              # liste des AMF joignables
+  - address: amf.free5gc.org
+    port: 38412
+
+slices:                  # S-NSSAI supportees par la cellule
+  - sst: 0x1
+    sd: 0x010203         # slice "eMBB-1"
+  - sst: 0x1
+    sd: 0x112233         # slice "eMBB-2"
+
+ignoreStreamIds: true

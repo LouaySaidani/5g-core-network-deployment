@@ -1,0 +1,5 @@
+k8s/kubeconfig-tp5g
+rapport/node_modules/
+captures/*.pcap.tmp
+k8s/.generated/
+rapport/rapport.html

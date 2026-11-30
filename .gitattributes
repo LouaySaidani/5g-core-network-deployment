@@ -1,0 +1,5 @@
+# Fins de ligne Unix obligatoires pour les scripts executes dans les conteneurs / WSL
+*.sh   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.go   text eol=lf

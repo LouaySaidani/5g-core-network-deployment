@@ -1,0 +1,508 @@
+# =============================================================================
+#  Deploiement Kubernetes du coeur free5GC v4.3.0 + UERANSIM
+#  - 1 Deployment + 1 Service "headless" par fonction reseau (NF)
+#  - Service headless (clusterIP: None) : le nom DNS "amf" resout directement
+#    l'IP du pod -> la NF peut s'y lier (bindingIPv4) comme avec Docker Compose.
+#  - publishNotReadyAddresses : le nom est resolu des le demarrage du pod.
+#  - initContainer wait-dns : la NF ne demarre qu'une fois SON nom resolvable (sinon
+#    'lookup ausf ... server misbehaving' -> serveur SBI jamais demarre, pod pourtant Running).
+#  - strategy Recreate : chaque NF se lie a SON nom DNS ; pendant un RollingUpdate,
+#    l'ancien et le nouveau pod partageraient ce nom (bind impossible sur l'IP de l'ancien).
+#  - Configurations : ConfigMap "free5gc-config" generee depuis config/ (deploy.sh)
+#  - Certificats    : Secret "free5gc-cert" genere depuis cert/
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: free5gc
+---
+# ------------------------------------------------------------------ MongoDB
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: db, namespace: free5gc, labels: {app: db, plane: data}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: db}}
+  template:
+    metadata: {labels: {app: db, plane: data}}
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:4.4
+          args: ["--bind_ip_all"]
+          ports: [{containerPort: 27017}]
+          volumeMounts: [{name: data, mountPath: /data/db}]
+      volumes: [{name: data, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db, namespace: free5gc}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: db}
+  ports: [{name: mongo, port: 27017}]
+---
+# ------------------------------------------------------------------ NRF
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nrf, namespace: free5gc, labels: {app: nrf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: nrf}}
+  template:
+    metadata: {labels: {app: nrf, plane: control}}
+    spec:
+      # Le NRF (autorite OAuth2) re-signe son certificat et ceux des NF au demarrage :
+      # il lui faut un dossier cert/ accessible en ECRITURE (un Secret est en lecture seule).
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup nrf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+        - name: copy-certs
+          image: busybox:1.37
+          command: ["sh", "-c", "cp -L /secret/* /cert/"]
+          volumeMounts:
+            - {name: cert-secret, mountPath: /secret}
+            - {name: cert, mountPath: /cert}
+      containers:
+        - name: nrf
+          image: free5gc/nrf:v4.3.0
+          command: ["./nrf", "-c", "./config/nrfcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}, {name: DB_URI, value: "mongodb://db/free5gc"}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/nrfcfg.yaml, subPath: nrfcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert-secret, secret: {secretName: free5gc-cert}}
+        - {name: cert, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nrf, namespace: free5gc}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: nrf}
+  ports: [{name: sbi, port: 8000}, {name: metrics, port: 9091}]
+---
+# ------------------------------------------------------------------ AMF
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: amf, namespace: free5gc, labels: {app: amf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: amf}}
+  template:
+    metadata: {labels: {app: amf, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup amf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: amf
+          image: free5gc/amf:v4.3.0
+          command: ["./amf", "-c", "./config/amfcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/amfcfg.yaml, subPath: amfcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: amf, namespace: free5gc}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: amf}
+  ports: [{name: sbi, port: 8000}, {name: ngap, port: 38412, protocol: SCTP}, {name: metrics, port: 9091}]
+---
+# ------------------------------------------------------------------ SMF
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: smf, namespace: free5gc, labels: {app: smf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: smf}}
+  template:
+    metadata: {labels: {app: smf, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup smf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: smf
+          image: free5gc/smf:v4.3.0
+          command: ["./smf", "-c", "./config/smfcfg.yaml", "-u", "./config/uerouting.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/smfcfg.yaml, subPath: smfcfg.yaml}
+            - {name: cfg, mountPath: /free5gc/config/uerouting.yaml, subPath: uerouting.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: smf, namespace: free5gc}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: smf}
+  ports: [{name: sbi, port: 8000}, {name: pfcp, port: 8805, protocol: UDP}, {name: metrics, port: 9091}]
+---
+# ------------------------------------------------------------------ UPF (plan usager, module noyau gtp5g)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: upf, namespace: free5gc, labels: {app: upf, plane: user}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: upf}}
+  template:
+    metadata: {labels: {app: upf, plane: user}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup upf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: upf
+          image: free5gc/upf:v4.3.0
+          command: ["bash", "-c", "./config/upf-iptables.sh && ./upf -c ./config/upfcfg.yaml"]
+          securityContext: {privileged: true}      # creation de l'interface gtp5g + iptables NAT
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/upfcfg.yaml, subPath: upfcfg.yaml}
+            - {name: cfg, mountPath: /free5gc/config/upf-iptables.sh, subPath: upf-iptables.sh}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config, defaultMode: 0755}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: upf, namespace: free5gc}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: upf}
+  ports: [{name: pfcp, port: 8805, protocol: UDP}, {name: gtpu, port: 2152, protocol: UDP}]
+---
+# ------------------------------------------------------------------ AUSF / UDM / UDR / PCF / NSSF / CHF / NEF
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ausf, namespace: free5gc, labels: {app: ausf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: ausf}}
+  template:
+    metadata: {labels: {app: ausf, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup ausf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: ausf
+          image: free5gc/ausf:v4.3.0
+          command: ["./ausf", "-c", "./config/ausfcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/ausfcfg.yaml, subPath: ausfcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ausf, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: ausf}, ports: [{name: sbi, port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: udm, namespace: free5gc, labels: {app: udm, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: udm}}
+  template:
+    metadata: {labels: {app: udm, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup udm.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: udm
+          image: free5gc/udm:v4.3.0
+          command: ["./udm", "-c", "./config/udmcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/udmcfg.yaml, subPath: udmcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: udm, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: udm}, ports: [{name: sbi, port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: udr, namespace: free5gc, labels: {app: udr, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: udr}}
+  template:
+    metadata: {labels: {app: udr, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup udr.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: udr
+          image: free5gc/udr:v4.3.0
+          command: ["./udr", "-c", "./config/udrcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}, {name: DB_URI, value: "mongodb://db/free5gc"}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/udrcfg.yaml, subPath: udrcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: udr, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: udr}, ports: [{name: sbi, port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pcf, namespace: free5gc, labels: {app: pcf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: pcf}}
+  template:
+    metadata: {labels: {app: pcf, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup pcf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: pcf
+          image: free5gc/pcf:v4.3.0
+          command: ["./pcf", "-c", "./config/pcfcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/pcfcfg.yaml, subPath: pcfcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pcf, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: pcf}, ports: [{name: sbi, port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nssf, namespace: free5gc, labels: {app: nssf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: nssf}}
+  template:
+    metadata: {labels: {app: nssf, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup nssf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: nssf
+          image: free5gc/nssf:v4.3.0
+          command: ["./nssf", "-c", "./config/nssfcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/nssfcfg.yaml, subPath: nssfcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nssf, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: nssf}, ports: [{name: sbi, port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: chf, namespace: free5gc, labels: {app: chf, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: chf}}
+  template:
+    metadata: {labels: {app: chf, plane: control}}
+    spec:
+      # La CHF doit demarrer apres le serveur FTP de facturation de la WebUI (port 2121),
+      # sinon elle se bloque sur les requetes de taxation de la SMF (cf. docker-compose.yaml)
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup chf.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+        - name: wait-webui-ftp
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z webui 2121; do echo attente webui:2121; sleep 2; done"]
+      containers:
+        - name: chf
+          image: free5gc/chf:v4.3.0
+          command: ["./chf", "-c", "./config/chfcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}, {name: DB_URI, value: "mongodb://db/free5gc"}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/chfcfg.yaml, subPath: chfcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: chf, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: chf}, ports: [{name: sbi, port: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nef, namespace: free5gc, labels: {app: nef, plane: control}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: nef}}
+  template:
+    metadata: {labels: {app: nef, plane: control}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup nef.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: nef
+          image: free5gc/nef:v4.3.0
+          command: ["./nef", "-c", "./config/nefcfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/nefcfg.yaml, subPath: nefcfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nef, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: nef}, ports: [{name: sbi, port: 8000}]}
+---
+# ------------------------------------------------------------------ WebConsole (provisioning des abonnes)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: webui, namespace: free5gc, labels: {app: webui, plane: oam}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: webui}}
+  template:
+    metadata: {labels: {app: webui, plane: oam}}
+    spec:
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup webui.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+      containers:
+        - name: webui
+          image: free5gc/webui:v4.3.0
+          command: ["./webui", "-c", "./config/webuicfg.yaml"]
+          env: [{name: GIN_MODE, value: release}]
+          ports: [{containerPort: 5000}]
+          volumeMounts:
+            - {name: cfg, mountPath: /free5gc/config/webuicfg.yaml, subPath: webuicfg.yaml}
+            - {name: cert, mountPath: /free5gc/cert}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+        - {name: cert, secret: {secretName: free5gc-cert}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: webui, namespace: free5gc}
+spec: {clusterIP: None, publishNotReadyAddresses: true, selector: {app: webui}, ports: [{name: http, port: 5000}, {name: billing, port: 2121}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: webui-nodeport, namespace: free5gc}
+spec:
+  type: NodePort
+  selector: {app: webui}
+  ports: [{name: http, port: 5000, nodePort: 30500}]
+---
+# ------------------------------------------------------------------ RAN simule : gNB + UEs (UERANSIM)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gnb, namespace: free5gc, labels: {app: gnb, plane: ran}}
+spec:
+  strategy: {type: Recreate}   # pas de RollingUpdate : 2 pods = 2 IP derriere le meme nom DNS
+  selector: {matchLabels: {app: gnb}}
+  template:
+    metadata: {labels: {app: gnb, plane: ran}}
+    spec:
+      # UERANSIM ne retente pas le NG Setup : le gNB doit demarrer apres l'AMF
+      initContainers:
+        - name: wait-dns          # attend que le Service headless publie l'IP du pod
+          image: busybox:1.37
+          command: ["sh", "-c", "until nslookup gnb.free5gc.svc.cluster.local >/dev/null 2>&1; do sleep 1; done"]
+        - name: wait-amf
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z amf 8000; do echo attente amf; sleep 2; done; sleep 3"]
+      containers:
+        - name: gnb
+          image: free5gc/ueransim:v4.3.0
+          command: ["./nr-gnb", "-c", "./config/gnbcfg.yaml"]
+          securityContext: {privileged: true}
+          volumeMounts:
+            - {name: cfg, mountPath: /ueransim/config/gnbcfg.yaml, subPath: gnbcfg.yaml}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: gnb, namespace: free5gc}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: gnb}
+  ports: [{name: rls, port: 4997, protocol: UDP}, {name: gtpu, port: 2152, protocol: UDP}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ue, namespace: free5gc, labels: {app: ue, plane: ran}}
+spec:
+  replicas: 0                     # mis a 1 par deploy.sh apres le provisioning des abonnes
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: ue}}
+  template:
+    metadata: {labels: {app: ue, plane: ran}}
+    spec:
+      containers:
+        - name: ue
+          image: free5gc/ueransim:v4.3.0
+          # 3 UEs dans un seul processus, demarres a 2 s d'intervalle (-t 2000) :
+          # la CHF v4.3.0 se bloque sur des requetes de taxation simultanees
+          command: ["./nr-ue", "-c", "./config/uecfg.yaml", "-n", "3", "-t", "2000"]
+          securityContext: {privileged: true}      # creation des interfaces uesimtunX
+          volumeMounts:
+            - {name: cfg, mountPath: /ueransim/config/uecfg.yaml, subPath: uecfg.yaml}
+      volumes:
+        - {name: cfg, configMap: {name: free5gc-config}}
