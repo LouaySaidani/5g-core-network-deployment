@@ -52,7 +52,7 @@ free5gc-upf:
 
 ## Configuration des fonctions principales
 
-**AMF (`amfcfg.yaml`)**. L'AMF annonce son identité GUAMI (PLMN 208/93, AMF-ID `cafe00`), la zone de suivi supportée (TAC 1), les slices et le DNN. Les priorités de sécurité NAS sont **NIA2** pour l'intégrité et **NEA0** pour le chiffrement. Le chiffrement nul est volontaire dans ce TP : il permet à Wireshark de décoder l'intégralité des messages NAS après le *Security Mode Command*. En production, on utiliserait NEA1/NEA2.
+**AMF (`amfcfg.yaml`)**. L'AMF annonce son identité GUAMI (PLMN 208/93, AMF-ID `cafe00`), la zone de suivi supportée (TAC 1), les slices et le DNN. Les priorités de sécurité NAS sont **NIA2** pour l'intégrité et **NEA0** pour le chiffrement. Le chiffrement nul est volontaire dans ce projet : il permet à Wireshark de décoder l'intégralité des messages NAS après le *Security Mode Command*. En production, on utiliserait NEA1/NEA2.
 
 ```yaml
 ngapIpList: [amf.free5gc.org]

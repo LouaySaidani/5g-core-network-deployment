@@ -1,4 +1,4 @@
-"""Genere les tableaux de bord Grafana (JSON) du TP 5G.
+"""Genere les tableaux de bord Grafana (JSON) du reseau 5G.
 
 Usage : python monitoring/grafana/generate_dashboards.py
 Les fichiers sont ecrits dans monitoring/grafana/dashboards/ et charges
@@ -66,7 +66,7 @@ def row(title, y):
 def dashboard(uid, title, panels, desc):
     return {
         "uid": uid, "title": title, "description": desc, "editable": True,
-        "tags": ["5G", "free5GC", "TP"], "timezone": "browser", "schemaVersion": 41,
+        "tags": ["5G", "free5GC", "monitoring"], "timezone": "browser", "schemaVersion": 41,
         "refresh": "5s", "time": {"from": "now-30m", "to": "now"},
         "templating": {"list": []}, "annotations": {"list": []}, "panels": panels,
         "links": [{"title": "Autres tableaux", "type": "dashboards", "tags": ["5G"], "asDropdown": True}],

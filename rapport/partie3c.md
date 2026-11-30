@@ -33,6 +33,6 @@ Les 15 pods sont `Running`, répartis par plan grâce au label `plane` : *contro
 | Ordre de démarrage | `depends_on` + `healthcheck` | initContainers, *probes* |
 | Résilience | redémarrage manuel | redémarrage automatique des pods, `rollout restart` |
 | Mise à l'échelle | limitée | `kubectl scale` (pertinent pour les NF sans état avec un SCP) |
-| Usage adapté | développement, TP, débogage Wireshark | pré-production, multi-nœuds, CI/CD |
+| Usage adapté | développement, laboratoire, débogage Wireshark | pré-production, multi-nœuds, CI/CD |
 
 Le déploiement Kubernetes montre aussi les limites d'un cœur 5G pensé pour des IP fixes. En production, on utiliserait **Multus CNI** pour donner à l'AMF, la SMF et l'UPF des interfaces dédiées N2/N3/N4/N6 avec des IP stables (approche des charts Helm *towards5gs*).

@@ -1,5 +1,5 @@
 # =============================================================================
-#  TP Reseaux Large Bande 2 - Reseau 5G SA conteneurise
+#  Reseau 5G SA conteneurise - projet personnel
 #  Coeur : free5GC v4.3.0  |  RAN : UERANSIM  |  Supervision : Prometheus + Grafana
 #
 #  Plan d'adressage (reseau "privnet" 10.100.200.0/24, bridge br-free5gc)
@@ -236,7 +236,9 @@ services:
     # NUM_UES UEs (IMSI 208930000000001, ...002, ...) dans un seul processus, a 2 s d'intervalle
     # (-t 2000). Sans ce delai ("nr-ue -n N" seul), tous les UEs s'enregistrent a la meme
     # milliseconde : la CHF v4.3.0 se bloque sur l'une des requetes de taxation simultanees.
-    command: ./nr-ue -c ./config/uecfg.yaml -n ${NUM_UES:-3} -t 2000
+    # "sleep 3" : la cellule du gNB doit etre disponible, sinon le 1er UE refait une recherche
+    # de cellule et rattrape les suivants (enregistrements simultanes).
+    command: bash -c "sleep 3 && ./nr-ue -c ./config/uecfg.yaml -n ${NUM_UES:-3} -t 2000"
     volumes:
       - ./config/ueransim/uecfg.yaml:/ueransim/config/uecfg.yaml
     cap_add: [NET_ADMIN]
@@ -269,12 +271,12 @@ services:
   exporter:
     container_name: free5gc-exporter
     build: ./exporter
-    image: tp5g/free5gc-exporter:1.0
+    image: core5g/free5gc-exporter:1.0
     user: root                   # lecture du socket Docker (statistiques CPU/memoire/reseau)
     environment:
       MONGO_URI: mongodb://db:27017
       LISTEN_ADDR: ":9200"
-      DOCKER_PROJECT: tp5g
+      DOCKER_PROJECT: core5g
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:

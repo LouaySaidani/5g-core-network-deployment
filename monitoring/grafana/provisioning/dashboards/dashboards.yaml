@@ -1,7 +1,7 @@
 apiVersion: 1
 providers:
-  - name: tp-5g
-    folder: "TP 5G - free5GC"
+  - name: core-5g
+    folder: "5G Core - free5GC"
     type: file
     disableDeletion: false
     allowUiUpdates: true

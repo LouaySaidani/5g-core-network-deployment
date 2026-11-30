@@ -8,17 +8,17 @@
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
-CLUSTER=tp5g
+CLUSTER=core5g
 NS=free5gc
 V=v4.3.0
 
 # kubeconfig dedie : le contexte kubectl par defaut de l'utilisateur n'est pas modifie.
-# Pour utiliser kubectl ensuite :  export KUBECONFIG="$PWD/k8s/kubeconfig-tp5g"
-export KUBECONFIG="$(pwd -W 2>/dev/null || pwd)/k8s/kubeconfig-tp5g"
+# Pour utiliser kubectl ensuite :  export KUBECONFIG="$PWD/k8s/kubeconfig-core5g"
+export KUBECONFIG="$(pwd -W 2>/dev/null || pwd)/k8s/kubeconfig-core5g"
 
 if [[ "${1:-}" == "delete" ]]; then kind delete cluster --name "$CLUSTER"; rm -f "$KUBECONFIG"; exit 0; fi
 
-echo "==> 1. Cluster kind '$CLUSTER' (kubeconfig : k8s/kubeconfig-tp5g)"
+echo "==> 1. Cluster kind '$CLUSTER' (kubeconfig : k8s/kubeconfig-core5g)"
 kind get clusters 2>/dev/null | grep -qx "$CLUSTER" || kind create cluster --config k8s/kind-config.yaml
 kind export kubeconfig --name "$CLUSTER" >/dev/null 2>&1
 

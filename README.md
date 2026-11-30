@@ -1,10 +1,10 @@
-# Réseaux Large Bande 2 : réseau 5G SA conteneurisé
+# Déploiement d'un réseau 5G SA conteneurisé
 
 **Cœur 5G free5GC v4.3.0, RAN simulé UERANSIM, Docker Compose et Kubernetes, supervision Prometheus et Grafana, exporter écrit en Go**
 
 Ce dépôt contient tout le nécessaire pour déployer un réseau 5G autonome (*Standalone*) complet sur un seul PC :
 
-| Étape du TP | Réalisation | Où regarder |
+| Étape | Réalisation | Où regarder |
 |---|---|---|
 | 1. Architecture conteneurisée du 5GC | 11 NF free5GC + MongoDB dans Docker Compose, plan d'adressage fixe | [docker-compose.yaml](docker-compose.yaml), [config/free5gc/](config/free5gc/) |
 | 2. Intégration RAN-Cœur | gNB + 3 UEs UERANSIM, enregistrement 5G-AKA | [config/ueransim/](config/ueransim/), [scripts/01-provision-subscribers.sh](scripts/01-provision-subscribers.sh) |
@@ -12,7 +12,7 @@ Ce dépôt contient tout le nécessaire pour déployer un réseau 5G autonome (*
 | 4. Supervision | Prometheus + 2 tableaux de bord Grafana + exporter Go | [monitoring/](monitoring/), [exporter/](exporter/) |
 | Bonus : Kubernetes | Même cœur déployé sur un cluster kind | [k8s/](k8s/) |
 
-Le rapport complet se trouve dans [rapport/Rapport_TP_5G.pdf](rapport/Rapport_TP_5G.pdf), avec une version modifiable dans [rapport/Rapport_TP_5G.docx](rapport/Rapport_TP_5G.docx).
+Le rapport complet se trouve dans [rapport/Rapport_Reseau_5G.pdf](rapport/Rapport_Reseau_5G.pdf), avec une version modifiable dans [rapport/Rapport_Reseau_5G.docx](rapport/Rapport_Reseau_5G.docx).
 
 ### Résultats obtenus
 
@@ -266,7 +266,7 @@ Sources de métriques :
    - `free5gc_nf_sbi_up` / `free5gc_nf_sbi_latency_seconds` : santé des interfaces SBI
    - `free5gc_container_{cpu,memory,network}` : ressources par conteneur (API Docker Engine)
 
-Tableaux de bord provisionnés automatiquement (dossier *TP 5G - free5GC*) :
+Tableaux de bord provisionnés automatiquement (dossier *5G Core - free5GC*) :
 
 - **5G Core - Vue d'ensemble** : UEs, sessions PDU, abonnés, NF, disponibilité SBI, messages NGAP/NAS/SBI, latences
 - **5G - Ressources et plan usager** : débit UPF/gNB, CPU et mémoire par conteneur
@@ -282,8 +282,8 @@ Tableaux de bord provisionnés automatiquement (dossier *TP 5G - free5GC*) :
 Prérequis : `kind`, `kubectl` et le module `gtp5g` chargé (le nœud kind est un conteneur qui partage le noyau de la VM Docker). Pour économiser la RAM, arrêtez d'abord la stack Compose (`docker compose --profile ran-ue stop`).
 
 ```bash
-bash k8s/deploy.sh                               # cluster kind "tp5g" + 15 Deployments + Services headless
-export KUBECONFIG="$PWD/k8s/kubeconfig-tp5g"     # kubeconfig dédié (votre contexte par défaut n'est pas modifié)
+bash k8s/deploy.sh                               # cluster kind "core5g" + 15 Deployments + Services headless
+export KUBECONFIG="$PWD/k8s/kubeconfig-core5g"     # kubeconfig dédié (votre contexte par défaut n'est pas modifié)
 kubectl -n free5gc get pods -o wide
 kubectl -n free5gc exec deploy/ue -- ping -c 3 -I uesimtun0 8.8.8.8
 bash k8s/deploy.sh delete                        # suppression du cluster
@@ -329,7 +329,7 @@ Choix de conception :
 ├── k8s/                         # kind-config.yaml, free5gc-k8s.yaml, deploy.sh
 ├── captures/                    # scenario-5g-complet.pcap + analyse/ (résultats tshark)
 ├── docs/screenshots/            # captures d'écran
-└── rapport/                     # Rapport_TP_5G.pdf / .docx, sources Markdown, build.sh
+└── rapport/                     # Rapport_Reseau_5G.pdf / .docx, sources Markdown, build.sh
 ```
 
 ---
@@ -347,8 +347,7 @@ Choix de conception :
 | `duplicate gpsi` avec l'API multi-abonnés | bug de la WebConsole v4.3.0 (MSISDN non incrémenté) | utiliser `01-provision-subscribers.sh` (un appel par abonné) |
 | 3ᵉ UE en `PS-ACTIVE-PENDING`, SMF : *Charging Data Request failed* | CHF bloquée par des requêtes simultanées | garder `-t 2000`, puis `docker compose restart free5gc-chf` et redémarrer les UEs |
 | iperf3 bloqué, puis plus aucun trafic | `urrThreshold` trop bas : un rapport PFCP par Ko, SMF saturée | `urrThreshold: 100000000` dans `smfcfg.yaml` (déjà appliqué) |
-| `./upf-iptables.sh: cannot execute` | fins de ligne Windows (CRLF) | `sed -i 's/
-$//' config/free5gc/upf-iptables.sh` (le `.gitattributes` l'évite) |
+| `./upf-iptables.sh: cannot execute` | fins de ligne Windows (CRLF) | `sed -i 's/$//' config/free5gc/upf-iptables.sh` (le `.gitattributes` l'évite) |
 | `insmod: Invalid module format` | configuration du noyau différente (BTF) | le script installe `dwarves` (pahole). Vérifier le `diff` de configuration affiché |
 
 ## 11. Générer le rapport

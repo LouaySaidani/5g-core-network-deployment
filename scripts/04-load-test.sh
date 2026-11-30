@@ -23,7 +23,7 @@ for w in $(seq 1 "$WAVES"); do
   echo "==> Vague $w/$WAVES : enregistrement de $N UEs (conteneur ue-load)"
   docker rm -f ue-load >/dev/null 2>&1
   docker run -d --name ue-load --network free5gc-privnet --ip 10.100.200.102 \
-    --label com.docker.compose.project=tp5g \
+    --label com.docker.compose.project=core5g \
     --cap-add NET_ADMIN --device /dev/net/tun \
     -v "$CFG:/ueransim/config/uecfg.yaml:ro" free5gc/ueransim:v4.3.0 \
     ./nr-ue -c ./config/uecfg.yaml -i "$FIRST" -n "$N" -t 1500 >/dev/null

@@ -2,7 +2,7 @@
 
 La cinquième génération de réseaux mobiles (5G) ne se limite pas à une nouvelle interface radio plus rapide. Son cœur de réseau, le **5G Core (5GC)**, a été entièrement repensé par le 3GPP (Release 15 et suivantes) autour de principes venus du monde du *cloud* : fonctions réseau logicielles, interfaces de type API REST, séparation stricte des plans de contrôle et usager, découpage en tranches (*network slicing*). Ce changement de paradigme permet de déployer un cœur 5G complet sous forme de **conteneurs** sur du matériel standard, ce qui était impensable avec les cœurs 2G/3G/4G basés sur des équipements dédiés.
 
-Ce TP de *Réseaux Large Bande 2* met en pratique ces principes. Il s'agit de construire, de manière autonome, un réseau 5G *Standalone* complet et fonctionnel sur un simple PC, avec uniquement des logiciels libres :
+Ce projet personnel met en pratique ces principes. Il s'agit de construire, de A à Z, un réseau 5G *Standalone* complet et fonctionnel sur un simple PC, avec uniquement des logiciels libres :
 
 - **free5GC** pour le cœur de réseau (plans de contrôle et usager) ;
 - **UERANSIM** pour simuler la partie radio (gNodeB et terminaux UE) ;
@@ -11,14 +11,14 @@ Ce TP de *Réseaux Large Bande 2* met en pratique ces principes. Il s'agit de co
 - **Prometheus / Grafana** pour la supervision ;
 - le langage **Go** (langage de free5GC) pour le développement d'un outil de supervision.
 
-**Objectifs du travail demandé**
+**Objectifs du projet**
 
 1. **Conception de l'architecture** : définir un environnement conteneurisé cohérent pour l'ensemble des fonctions du 5GC (AMF, SMF, UPF, etc.).
 2. **Intégration RAN-Cœur** : connecter UERANSIM au cœur pour simuler l'enregistrement des UEs.
 3. **Tests et génération de trafic** : établir des sessions de données, analyser la signalisation avec Wireshark et valider la connectivité de bout en bout.
 4. **Supervision** : mettre en place des tableaux de bord Grafana pour surveiller la charge et la santé du réseau.
 
-Le rapport suit ces quatre étapes, après un rappel des notions théoriques nécessaires. Toutes les configurations, tous les scripts et toutes les captures cités sont fournis dans le dossier du projet (voir le `README.md`).
+Ce document suit ces quatre étapes, après un rappel des notions théoriques nécessaires. Toutes les configurations, tous les scripts et toutes les captures cités sont fournis dans le dossier du projet (voir le `README.md`).
 
 # Rappels théoriques sur le système 5G
 

@@ -7,7 +7,7 @@ La supervision repose sur trois sources de métriques, toutes collectées par **
 | Source | Port | Métriques principales |
 |---|---|---|
 | **Métriques natives des NF free5GC** (`metrics.enable: true`) | 9091 | `free5gc_amf_business_ue_connectivity`, `..._ue_cm_gmm_state_count`, `..._active_pdu_session_current_count`, `free5gc_ngap_msg_received_total{name}`, `free5gc_nas_msg_received_total{name}`, `free5gc_sbi_inbound_request_total{nf_type,path,status_code}`, histogrammes `free5gc_sbi_*_request_duration_seconds` |
-| **Exporter Go développé pour le TP** (`exporter/main.go`) | 9200 | `free5gc_subscribers_total`, `free5gc_nf_registered{nf_type,status}`, `free5gc_nf_sbi_up{nf}`, `free5gc_nf_sbi_latency_seconds{nf}`, `free5gc_container_{cpu_seconds_total, memory_bytes, network_rx/tx_bytes_total}{container}` |
+| **Exporter Go développé pour ce projet** (`exporter/main.go`) | 9200 | `free5gc_subscribers_total`, `free5gc_nf_registered{nf_type,status}`, `free5gc_nf_sbi_up{nf}`, `free5gc_nf_sbi_latency_seconds{nf}`, `free5gc_container_{cpu_seconds_total, memory_bytes, network_rx/tx_bytes_total}{container}` |
 | **Prometheus lui-même** | 9090 | santé de la collecte |
 
 Le fichier `monitoring/prometheus/prometheus.yml` déclare ces cibles et ajoute un label lisible `nf` (`amf.free5gc.org:9091` devient `amf`). Grafana est **entièrement provisionné par fichiers**, de sorte qu'aucun clic n'est nécessaire au démarrage :

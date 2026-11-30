@@ -48,11 +48,11 @@ Ce projet a permis de construire **de bout en bout un réseau 5G Standalone fonc
 - une **analyse détaillée de la signalisation** (NGAP, NAS-5GS, SBI HTTP/2, PFCP, GTP-U) avec Wireshark ;
 - une **supervision opérationnelle** avec Prometheus et deux tableaux de bord Grafana, enrichie par un **exporter développé en Go**.
 
-Sur le plan pédagogique, le TP a rendu concrets les concepts de la 5G : la SBA (chaque NF n'est qu'un serveur HTTP/2 qui s'enregistre au NRF), la séparation des plans (la SMF programme l'UPF par PFCP sans jamais voir un paquet utilisateur) et le rôle central de la base d'abonnés dans l'authentification.
+Sur le plan technique, ce projet a rendu concrets les concepts de la 5G : la SBA (chaque NF n'est qu'un serveur HTTP/2 qui s'enregistre au NRF), la séparation des plans (la SMF programme l'UPF par PFCP sans jamais voir un paquet utilisateur) et le rôle central de la base d'abonnés dans l'authentification.
 
 **Perspectives**
 
-- **RAN réel avec OpenAirInterface** : remplacer UERANSIM par un gNB OAI (`nr-softmodem`) avec une carte SDR USRP B210 et un smartphone 5G ou un module Quectel muni d'une carte SIM programmable (sysmoISIM) aux valeurs K/OPc du TP. Le mode `--rfsim` d'OAI permettrait déjà un essai sans matériel.
+- **RAN réel avec OpenAirInterface** : remplacer UERANSIM par un gNB OAI (`nr-softmodem`) avec une carte SDR USRP B210 et un smartphone 5G ou un module Quectel muni d'une carte SIM programmable (sysmoISIM) aux valeurs K/OPc du projet. Le mode `--rfsim` d'OAI permettrait déjà un essai sans matériel.
 - **Kubernetes « production »** : charts Helm *towards5gs-helm* avec Multus CNI (interfaces N2/N3/N4/N6 dédiées), Prometheus Operator, et réplication des NF sans état (AMF, SMF) derrière le SCP.
 - **Sécurité** : activer TLS sur les SBI, le chiffrement NEA2 et la protection du SUPI (SUCI avec schéma de profil A/B).
 - **QoS et slicing avancés** : flux QoS à débit garanti (5QI 1/2), UPF par slice, ULCL et MEC (*edge computing*).

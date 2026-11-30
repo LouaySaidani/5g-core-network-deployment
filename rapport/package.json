@@ -1,5 +1,5 @@
 {
-  "name": "rapport-tp5g",
+  "name": "rapport-reseau-5g",
   "private": true,
   "description": "Generation du PDF du rapport (npm install puis bash build.sh)",
   "dependencies": { "playwright-core": "^1.65.1" }

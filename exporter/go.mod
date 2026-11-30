@@ -1,4 +1,4 @@
-module github.com/tp5g/free5gc-exporter
+module github.com/LouaySaidani/5g-core-network-deployment/exporter
 
 go 1.26.0
 

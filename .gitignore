@@ -1,5 +1,7 @@
-k8s/kubeconfig-tp5g
+k8s/kubeconfig-core5g
 rapport/node_modules/
 captures/*.pcap.tmp
 k8s/.generated/
 rapport/rapport.html
+# certificats generes a l execution par le NRF (un par instance de NF)
+cert/*_*.pem

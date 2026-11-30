@@ -23,7 +23,7 @@
 //	LISTEN_ADDR    (defaut :9200)
 //	SBI_TARGETS    (defaut "nrf=nrf.free5gc.org:8000,amf=amf.free5gc.org:8000,...")
 //	DOCKER_SOCK    (defaut /var/run/docker.sock, ignore s'il est absent)
-//	DOCKER_PROJECT (defaut tp5g : projet Docker Compose a superviser)
+//	DOCKER_PROJECT (defaut core5g : projet Docker Compose a superviser)
 package main
 
 import (
@@ -342,7 +342,7 @@ func main() {
 
 	reg := prometheus.NewRegistry()
 	docker := newDockerClient(env("DOCKER_SOCK", "/var/run/docker.sock"))
-	reg.MustRegister(newCollector(client, dbName, targets, docker, env("DOCKER_PROJECT", "tp5g")),
+	reg.MustRegister(newCollector(client, dbName, targets, docker, env("DOCKER_PROJECT", "core5g")),
 		collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 
 	http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{}))

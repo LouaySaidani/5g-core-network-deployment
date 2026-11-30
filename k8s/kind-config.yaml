@@ -1,7 +1,7 @@
 # Cluster Kubernetes local (kind = Kubernetes IN Docker) pour le coeur free5GC
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
-name: tp5g
+name: core5g
 nodes:
   - role: control-plane
     extraPortMappings:
