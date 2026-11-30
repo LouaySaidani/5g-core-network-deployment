@@ -347,7 +347,7 @@ Choix de conception :
 | `duplicate gpsi` avec l'API multi-abonnés | bug de la WebConsole v4.3.0 (MSISDN non incrémenté) | utiliser `01-provision-subscribers.sh` (un appel par abonné) |
 | 3ᵉ UE en `PS-ACTIVE-PENDING`, SMF : *Charging Data Request failed* | CHF bloquée par des requêtes simultanées | garder `-t 2000`, puis `docker compose restart free5gc-chf` et redémarrer les UEs |
 | iperf3 bloqué, puis plus aucun trafic | `urrThreshold` trop bas : un rapport PFCP par Ko, SMF saturée | `urrThreshold: 100000000` dans `smfcfg.yaml` (déjà appliqué) |
-| `./upf-iptables.sh: cannot execute` | fins de ligne Windows (CRLF) | `sed -i 's/$//' config/free5gc/upf-iptables.sh` (le `.gitattributes` l'évite) |
+| `./upf-iptables.sh: cannot execute` | fins de ligne Windows (CRLF) | `sed -i 's/\r$//' config/free5gc/upf-iptables.sh` (le `.gitattributes` l'évite) |
 | `insmod: Invalid module format` | configuration du noyau différente (BTF) | le script installe `dwarves` (pahole). Vérifier le `diff` de configuration affiché |
 
 ## 11. Générer le rapport
